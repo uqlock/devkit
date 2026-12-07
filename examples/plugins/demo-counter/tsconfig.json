@@ -1,0 +1,10 @@
+{
+  "extends": "../../../sdk/js/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@uqlock/widgets": ["../../../sdk/js/src/index.ts"],
+      "@uqlock/widgets/*": ["../../../sdk/js/src/*.ts"]
+    }
+  },
+  "include": ["src"]
+}

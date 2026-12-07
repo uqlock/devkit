@@ -1,14 +1,25 @@
 {
   "name": "@uqlock/widgets",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.0",
   "description": "Widgets for the browser written in JSX, compiled to the browser's widget files",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uqlock/devkit.git",
+    "directory": "sdk/js"
+  },
+  "homepage": "https://github.com/uqlock/devkit/tree/main/sdk/js#readme",
+  "bugs": "https://github.com/uqlock/devkit/issues",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "files": [
     "bin",
     "bindings",
-    "src"
+    "src",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -19,12 +30,15 @@
   },
   "scripts": {
     "check": "tsc -p .",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "esbuild": "0.28.2"
   },
   "devDependencies": {
     "typescript": "7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

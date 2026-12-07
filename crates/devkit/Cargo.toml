@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 # Package format, signing and key files; this crate only does the file and terminal I/O.
-package = { path = "../package" }
+package.workspace = true
 # Publisher keys, salts and nonces from the operating system's CSPRNG.
 getrandom.workspace = true
 zeroize.workspace = true

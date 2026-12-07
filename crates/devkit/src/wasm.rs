@@ -165,7 +165,10 @@ mod tests {
 
     #[test]
     fn the_end_to_end_fixture_imports_only_host_functions() {
-        let fixture = include_bytes!("../../../tools/e2e/fixtures/plugin/logic.wasm");
+        // A copy of the browser's end-to-end fixture plugin's module
+        // (uqlock/browser, tools/e2e/fixtures/plugin/logic.wasm at commit 0b24f05d):
+        // a real module, compiled by a toolchain rather than written byte by byte here.
+        let fixture = include_bytes!("../tests/fixtures/logic.wasm");
         assert_eq!(
             imports(fixture).unwrap(),
             [

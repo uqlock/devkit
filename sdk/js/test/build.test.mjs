@@ -1,6 +1,7 @@
 // Golden tests of the static build: hand-written JSX fixtures against hand-written
 // widget files, and every refused pattern against the message and line it must give.
-// `cargo test -p plugins` checks the same widget files with the browser's validator.
+// The browser (uqlock/browser) checks a copy of the same widget files with its validator
+// (`cargo test -p plugins`).
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

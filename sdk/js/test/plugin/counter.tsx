@@ -1,7 +1,7 @@
 // A plugin whose logic is one logic widget: state, a click, a list keyed by row, an
-// interval and a request that may be refused. Its bundle is the JavaScript host's
-// fixture (`crates/host/tests/fixtures/counter.js`), kept current by
-// test/logic.test.mjs.
+// interval and a request that may be refused. Its bundle, test/plugin/counter.js, kept
+// current by test/logic.test.mjs, is copied to the browser's JavaScript host as its
+// fixture (uqlock/browser, `crates/host/tests/fixtures/counter.js`).
 
 import {
   Badge,

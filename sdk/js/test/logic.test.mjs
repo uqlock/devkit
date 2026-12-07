@@ -1,7 +1,8 @@
 // Tests of the logic runtime: keyed patches applied by a test applier written from
 // RFC 6902, and the runtime driven through `start` and `handle` with a test host, as
-// the JavaScript plugin host drives it. The host's own test runs the bundled fixture
-// in the real engine (`cargo test -p host --test js widget_`).
+// the JavaScript plugin host drives it. The browser's host test runs a copy of the
+// bundled fixture in the real engine (uqlock/browser, `cargo test -p host --test js
+// widget_`).
 
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";

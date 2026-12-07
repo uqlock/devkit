@@ -29,6 +29,7 @@ crates/devkit/        the CLI
   templates/          js-widget and wasm-rust templates for `new`
   tests/cli.rs        the binary on throwaway directories
   tests/sdk_layouts.rs  the SDK's golden layouts through `theme`'s checks
+  tests/sdk_bindings.rs  the SDK's copies of commons' TypeScript types against commons
 sdk/js/               JavaScript SDK (npm, @uqlock/widgets)
   bin/build.mjs       compiles widgets and layouts, bundles logic
   bin/testing.mjs     the plugin test harness
@@ -58,11 +59,16 @@ and runtime dependencies stay minimal.
 
 They change only by copying a newer version, never by hand:
 
-- `sdk/js/bindings/`: TypeScript types generated from Rust (`ipc` and `theme` in
-  uqlock/commons, `plugins` in uqlock/browser), with the generated files' own layout
-  (`ipc/bindings/`, `app/ui/src/bindings/`, as under the browser's `crates/`). Refresh
-  them from the browser's `crates/` after its `cargo test`, for the commons tag this
-  workspace uses.
+- `sdk/js/bindings/`: TypeScript types generated from Rust, which the package ships
+  (`files` in `sdk/js/package.json`) so that it type-checks once installed. They keep
+  the generated files' relative imports (`ipc/bindings/`, `app/ui/src/bindings/`).
+  Those of `ipc` and `theme` (uqlock/commons) must be what the commons tag in use
+  generates: `cargo test` exports them again and compares (`tests/sdk_bindings.rs`);
+  refresh them from commons' `crates/ipc/bindings/`. The others come from the browser
+  and are refreshed by hand after its `cargo test`: the `plugins` crate's
+  (`FROM_THE_BROWSER` in that test, from `crates/plugins/bindings/`) into
+  `ipc/bindings/`, and the UI page's `Direction`, `Gap`, `TextSize` and `Tone` (from
+  `crates/app/ui/src/bindings/`) into `app/ui/src/bindings/`.
 - `sdk/js/test/layouts/default.layout.json`: the browser's own layout from commons'
   `crates/theme/layouts/default.json`; `cargo test` fails if it differs from the tag in
   use.

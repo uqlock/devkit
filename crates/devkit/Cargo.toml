@@ -20,5 +20,8 @@ zeroize.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
-# The browser's layout checks, run on the JavaScript SDK's golden layouts.
-theme.workspace = true
+# The browser's layout checks, run on the JavaScript SDK's golden layouts; with `ipc`,
+# the TypeScript types the SDK keeps copies of (`ts`), exported to compare the copies.
+theme = { workspace = true, features = ["ts"] }
+ipc = { workspace = true, features = ["ts"] }
+ts-rs.workspace = true

@@ -29,7 +29,11 @@ fn every_layout_the_sdk_is_expected_to_produce_passes_the_checks() {
         layouts += 1;
     }
     // At least the theme layout beside the browser's own.
-    assert!(layouts >= 2, "only {layouts} layouts found in {}", fixtures.display());
+    assert!(
+        layouts >= 2,
+        "only {layouts} layouts found in {}",
+        fixtures.display()
+    );
 }
 
 #[test]

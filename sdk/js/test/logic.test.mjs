@@ -289,16 +289,51 @@ test("keyword input reaches its handler, and suggest answers that input", async 
   const { h, plugin } = started(["controls"]);
   h.take();
   deliver(plugin, { d: "omnibox_input", input: 7, text: "before a handler" });
-  assert.deepEqual(h.logs, ["2 the address bar sent keyword input: call onOmniboxInput for it"]);
+  assert.deepEqual(h.logs, ["2 the address bar sent input: call onOmniboxInput for it"]);
   const seen = [];
   cases.onOmniboxInput((input) => {
     seen.push(input);
     cases.suggest(input.input, [{ title: `Find ${input.text}`, key: "find" }]);
   });
+  // A browser that had only keyword mode sends no mode.
   deliver(plugin, { d: "omnibox_input", input: 8, text: "otters" });
-  assert.deepEqual(seen, [{ input: 8, text: "otters" }]);
+  assert.deepEqual(seen, [{ input: 8, text: "otters", mode: "keyword" }]);
   const [sent] = h.take();
   assert.deepEqual(sent.request, { req: "omnibox_suggestions", input: 8, rows: [{ title: "Find otters", key: "find" }] });
+});
+
+test("prefix and live input name their mode, and rows carry a score and a package icon", async () => {
+  const { h, plugin } = started(["controls"]);
+  h.take();
+  const seen = [];
+  cases.onOmniboxInput((input) => {
+    seen.push(input);
+    cases.suggest(input.input, [
+      { title: "= 12", detail: "Calculator", icon: "icons/equals.png", score: 90, key: "copy" },
+      { title: "Search", icon: "search", url: "https://example.org/" },
+    ]);
+  });
+  deliver(plugin, { d: "omnibox_input", input: 9, text: "3*4", mode: "prefix" });
+  deliver(plugin, { d: "omnibox_input", input: 10, text: "3*4", mode: "live" });
+  deliver(plugin, { d: "omnibox_input", input: 11, text: "3*4", mode: "keyword" });
+  assert.deepEqual(
+    seen.map((input) => [input.input, input.mode]),
+    [
+      [9, "prefix"],
+      [10, "live"],
+      [11, "keyword"],
+    ],
+  );
+  const sent = h.take();
+  assert.equal(sent.length, 3);
+  assert.deepEqual(sent[1].request, {
+    req: "omnibox_suggestions",
+    input: 10,
+    rows: [
+      { title: "= 12", detail: "Calculator", icon: "icons/equals.png", score: 90, key: "copy" },
+      { title: "Search", icon: "search", url: "https://example.org/" },
+    ],
+  });
 });
 
 test("hooks called in another order fail the render", () => {

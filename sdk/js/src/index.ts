@@ -88,4 +88,4 @@ export {
   type Host,
   type Plugin,
 } from "./logic.ts";
-export type { Direction, Format, Gap, IconName, ImageFit, SizeClass, SuggestionRow, TextSize, Tone, WidgetNode } from "./wire.ts";
+export type { Direction, Format, Gap, IconName, ImageFit, OmniboxMode, SizeClass, SuggestionRow, TextSize, Tone, WidgetNode } from "./wire.ts";

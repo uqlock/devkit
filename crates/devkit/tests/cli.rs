@@ -704,3 +704,50 @@ fn check_refuses_missing_files_and_foreign_imports_and_lists_what_the_browser_de
     let error = failed(devkit(&dir, &["check", "p"]), 1);
     assert!(error.contains("version"), "{error}");
 }
+
+#[test]
+fn check_takes_address_bar_prefixes_and_live_input_as_the_package_format_does() {
+    let dir = Scratch::new("omnibox");
+    let with_omnibox = |omnibox: &str, storage: &str| {
+        MANIFEST.replace(
+            r#""icon": "icon.png""#,
+            &format!(
+                r#""icon": "icon.png", "logic": {{ "module": "logic.wasm" }},
+  "capabilities": {{ "required": ["omnibox.keyword"], "optional": ["omnibox.suggest"] }},
+  "contributes": {{ "omnibox": {omnibox} }}{storage}"#
+            ),
+        )
+    };
+    dir.write("p/icon.png", b"PNG");
+    dir.write("p/logic.wasm", &module_importing("nl", "nl_log"));
+
+    dir.write(
+        "p/plugin.json",
+        with_omnibox(r#"{ "prefix": "=" }"#, "").as_bytes(),
+    );
+    let out = ok(devkit(&dir, &["check", "p"]));
+    assert!(out.contains("capability omnibox.suggest"), "{out}");
+    dir.write(
+        "p/plugin.json",
+        with_omnibox(r#"{ "keyword": "calc", "prefix": "=" }"#, "").as_bytes(),
+    );
+    ok(devkit(&dir, &["check", "p"]));
+
+    for (omnibox, storage, field) in [
+        // A prefix outside `! = > # ; ~`.
+        (r#"{ "prefix": "/" }"#, "", "contributes.omnibox.prefix"),
+        (r#"{ "prefix": "==" }"#, "", "contributes.omnibox.prefix"),
+        // Neither a keyword nor a prefix.
+        ("{}", "", "contributes.omnibox"),
+        // Live input never with the local store.
+        (
+            r#"{ "prefix": "=" }"#,
+            r#", "storage": { "mode": "local" }"#,
+            "storage.mode",
+        ),
+    ] {
+        dir.write("p/plugin.json", with_omnibox(omnibox, storage).as_bytes());
+        let error = failed(devkit(&dir, &["check", "p"]), 1);
+        assert!(error.contains(field), "{omnibox} {storage}: {error}");
+    }
+}

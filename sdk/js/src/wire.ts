@@ -27,6 +27,7 @@ import type { CommandContext } from "../bindings/ipc/bindings/CommandContext.ts"
 import type { Delivery } from "../bindings/ipc/bindings/Delivery.ts";
 import type { LogLevel } from "../bindings/ipc/bindings/LogLevel.ts";
 import type { Method } from "../bindings/ipc/bindings/Method.ts";
+import type { OmniboxMode } from "../bindings/ipc/bindings/OmniboxMode.ts";
 import type { PluginRequest } from "../bindings/ipc/bindings/PluginRequest.ts";
 import type { Response } from "../bindings/ipc/bindings/Response.ts";
 import type { Start } from "../bindings/ipc/bindings/Start.ts";
@@ -47,6 +48,7 @@ export type {
   LayoutTest,
   LogLevel,
   Method,
+  OmniboxMode,
   PluginRequest,
   Response,
   SizeClass,

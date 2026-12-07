@@ -22,6 +22,7 @@ import type {
   Delivery,
   LogLevel,
   Method,
+  OmniboxMode,
   PluginRequest,
   Response,
   SizeClass,
@@ -224,9 +225,10 @@ class Runtime {
         break;
       case "omnibox_input":
         if (omniboxHandler === undefined) {
-          this.log("warn", "the address bar sent keyword input: call onOmniboxInput for it");
+          this.log("warn", "the address bar sent input: call onOmniboxInput for it");
         } else {
-          omniboxHandler({ input: delivery.input, text: delivery.text });
+          // Browsers that had only keyword mode send no mode.
+          omniboxHandler({ input: delivery.input, text: delivery.text, mode: delivery.mode ?? "keyword" });
         }
         break;
       case "command": {
@@ -747,18 +749,24 @@ export interface PageMessage {
 
 let pageHandler: ((message: PageMessage) => void) | undefined;
 
-/** What the user typed in the address bar after the plugin's keyword and a space,
- * numbered: `suggest` names the number of the input it answers. */
+/**
+ * What the user typed in the address bar, numbered: `suggest` names the number of the
+ * input it answers. `mode` says how it reached the plugin: `"keyword"`, the text after
+ * the plugin's keyword and a space; `"prefix"`, the text after its prefix character;
+ * `"live"`, the whole input as it is typed (`omnibox.suggest`).
+ */
 export interface OmniboxInput {
   input: number;
   text: string;
+  mode: OmniboxMode;
 }
 
 let omniboxHandler: ((input: OmniboxInput) => void) | undefined;
 
 /**
- * Runs `handler` for each address-bar input in the plugin's keyword mode
- * (`omnibox.keyword`); only the text after the keyword arrives, never input from
+ * Runs `handler` for each address-bar input in the plugin's keyword or prefix mode
+ * (`omnibox.keyword`), where only the text after the keyword or prefix arrives, and,
+ * with `omnibox.suggest`, for everything typed outside those modes. Never input from
  * private tabs. A second call replaces the handler.
  */
 export function onOmniboxInput(handler: (input: OmniboxInput) => void): void {
@@ -874,11 +882,13 @@ export function postToPage(tab: number, data: string, frame?: string): Promise<v
 }
 
 /**
- * Answers address-bar input `input` with at most 6 rows, which replace the list while
- * it is the latest input (an answer to older input is dropped). Each row has a `key`,
+ * Answers address-bar input `input` with at most 6 rows (an answer to older input is
+ * dropped). In keyword and prefix mode they replace the list; in live mode at most two
+ * are shown below the browser's first row, which Enter keeps. Each row has a `key`,
  * one of the commands the manifest declares, which runs with an empty context when
- * chosen, or an `https` `url`, which then opens in the active tab; never both. At most
- * 20 a second.
+ * chosen, or an `https` `url`, which then opens in the active tab; never both. `score`
+ * (0 to 100, default 50) orders the rows; `icon` is a name of the browser's icon set or
+ * the path of a PNG in the package (`icons/book.png`). At most 20 a second.
  */
 export function suggest(input: number, rows: SuggestionRow[]): Promise<void> {
   return done(request({ req: "omnibox_suggestions", input, rows }));

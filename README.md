@@ -1,0 +1,83 @@
+# devkit
+
+Tools for people who write plugins, widgets and themes for the Nyzuri browser
+([uqlock/browser](https://github.com/uqlock/browser)):
+
+- `devkit`, a command-line tool that writes a plugin project from a template, builds and
+  checks it, makes and rotates publisher keys, and packs a plugin into a package and signs
+  it (`crates/devkit`).
+- The JavaScript SDK, npm package `@uqlock/widgets` (`sdk/js`): widgets and theme layouts
+  written in JSX and compiled into the browser's widget files and `theme.json` layouts,
+  plugin logic bundled for the browser's JavaScript plugin host, and a test harness for
+  that logic.
+- A demo plugin with a logic widget written in JSX (`examples/plugins/demo-counter`).
+
+Every format, signature and check comes from the `package` crate of
+[uqlock/commons](https://github.com/uqlock/commons), the same code the browser verifies
+packages with. Marketplaces are kept with
+[marketmaker](https://github.com/uqlock/marketmaker).
+
+## Status
+
+Pre-release (crate 0.0.1, SDK 0.0.1, not published to crates.io or npm). Install from a
+checkout.
+
+## Install
+
+Prerequisites: Rust through `rustup` (the toolchain in `rust-toolchain.toml` is selected
+automatically), Node.js 22.12 or newer for JavaScript projects, and the
+`wasm32-unknown-unknown` target for Rust projects
+(`rustup target add wasm32-unknown-unknown`).
+
+```sh
+cargo install --locked --path crates/devkit
+npm --prefix sdk/js ci
+```
+
+## Usage
+
+```sh
+devkit new hello --id org.example.hello --template js-widget   # or wasm-rust
+npm --prefix hello install <path to this checkout>/sdk/js      # js-widget only
+devkit build hello              # writes hello/dist
+devkit check hello/dist
+devkit key new publisher.key    # asks for a passphrase; --passphrase-file <file>
+devkit pack hello/dist          # writes <id>-<version>.nlplugin, not signed yet
+devkit sign --key publisher.key org.example.hello-0.1.0.nlplugin
+devkit key show publisher.key   # the key's fingerprint
+devkit key rotate --old old.key --new new.key --id org.example.hello --out key-rotation.json
+```
+
+`devkit` with no arguments prints the full usage. Passphrases never come from the command
+line: from a file given with `--passphrase-file`, or typed at the terminal without echo.
+Keep the key file and its passphrase safe: a lost key cannot be rotated.
+
+The design documents the SDK's sources cite as `docs/...` (the widget vocabulary, the
+plugin host's API) are in the browser's repository.
+
+## Build and test
+
+```sh
+npm --prefix sdk/js ci                        # the SDK's dependencies (no install scripts)
+npm --prefix sdk/js run check                 # type-check the SDK
+npm --prefix sdk/js test                      # the SDK's golden and runtime tests
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test                                    # builds both templates and the demo
+```
+
+`cargo test` needs Node, the SDK's dependencies and the `wasm32-unknown-unknown` target,
+and fails saying what is missing.
+
+## Security
+
+Report vulnerabilities as described in the browser's
+[SECURITY.md](https://github.com/uqlock/browser/blob/main/SECURITY.md), not in public
+issues.
+
+## Licence
+
+Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the
+[MIT licence](LICENSE-MIT), at your option. Unless you state otherwise, any contribution
+you submit for inclusion is dual-licensed as above, without any additional terms or
+conditions.

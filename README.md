@@ -20,7 +20,7 @@ packages with. Marketplaces are kept with
 ## Status
 
 Pre-release. The SDK is published on npm as
-[`@uqlock/widgets`](https://www.npmjs.com/package/@uqlock/widgets) 0.1.0; the CLI (crate
+[`@uqlock/widgets`](https://www.npmjs.com/package/@uqlock/widgets); the CLI (crate
 0.0.1) is not on crates.io: install it from a checkout.
 
 ## Install
@@ -74,6 +74,23 @@ cargo test                                    # builds both templates and the de
 
 `cargo test` needs Node, the SDK's dependencies and the `wasm32-unknown-unknown` target,
 and fails saying what is missing.
+
+## Releasing the SDK
+
+1. Set the new version in `sdk/js/package.json` (and its lockfile, with
+   `npm --prefix sdk/js version <version> --no-git-tag-version`), commit, and push to `main`.
+2. Tag that commit `sdk-v<version>` and push the tag. The `Publish the SDK` workflow
+   (`.github/workflows/publish-sdk.yml`) checks that the tag names the package's
+   version, runs the SDK's checks and tests, and stages the package on npm. A version
+   with a hyphen is staged under the `next` tag instead of `latest`.
+3. A maintainer reviews the staged version on npmjs.com (Staged Packages) or with
+   `npm stage view`, and approves it with `npm stage approve <stage-id>`; both ask for
+   two-factor authentication. Nothing is public before that.
+
+The workflow holds no token: npm trusts it through trusted publishing. On npmjs.com the
+package's trusted publisher is GitHub Actions, owner `uqlock`, repository `devkit`,
+workflow `publish-sdk.yml`, allowed to stage, and the package's publishing access
+requires two-factor authentication and disallows tokens.
 
 ## Security
 

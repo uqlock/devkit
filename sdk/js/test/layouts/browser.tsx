@@ -1,6 +1,7 @@
-// The browser's own layout (crates/theme/layouts/default.json) written in JSX: the top
-// bar with the navigation and, when the settings put it there, the address field; the
-// sidebar on either side, 272 DIP wide or 52 compact; the dock beside or below the page.
+// The browser's own layout (default.layout.json, a copy of uqlock/commons'
+// crates/theme/layouts/default.json) written in JSX: the top bar with the navigation
+// and, when the settings put it there, the address field; the sidebar on either side,
+// 272 DIP wide or 52 compact; the dock beside or below the page.
 
 import {
   Column,

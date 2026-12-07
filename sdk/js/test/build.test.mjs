@@ -87,12 +87,11 @@ test("every layout fixture compiles to its hand-written layout", async () => {
   for (const source of names.filter((n) => n.endsWith(".tsx"))) {
     for (const outcome of await compileFile(path.join("test", "layouts", source), root)) {
       assert.equal(outcome.kind, "layout", `${source}: ${JSON.stringify(outcome)}`);
-      // The browser's own layout is compared with the file the browser reads.
-      const expected = outcome.id === "default"
-        ? path.join(root, "..", "..", "crates", "theme", "layouts", "default.json")
-        : path.join(layouts, `${outcome.id}.layout.json`);
+      // The browser's own layout is compared with a copy of the file the browser reads
+      // (default.layout.json; crates/devkit/tests/sdk_layouts.rs checks the copy).
+      const expected = path.join(layouts, `${outcome.id}.layout.json`);
       assert.deepEqual(outcome.file, JSON.parse(await readFile(expected, "utf8")), `${source}: layout ${outcome.id}`);
-      if (outcome.id !== "default") produced.push(`${outcome.id}.layout.json`);
+      produced.push(`${outcome.id}.layout.json`);
     }
   }
   assert.deepEqual(produced.sort(), names.filter((n) => n.endsWith(".json")).sort());

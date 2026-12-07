@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { bundleLogic } from "../bin/build.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = path.join(root, "..", "..", "crates", "host", "tests", "fixtures", "counter.js");
+const fixture = path.join(root, "test", "plugin", "counter.js");
 
 /** Imports a bundle of `file` as a fresh module. */
 async function load(file) {
@@ -367,8 +367,10 @@ test("hooks outside the logic runtime still mark a logic widget", () => {
 });
 
 test("the host's fixture is the current bundle of test/plugin/counter.tsx", async () => {
-  // Regenerate with:
-  // node -e 'import("./bin/build.mjs").then(async (b) => process.stdout.write(await b.bundleLogic("test/plugin/counter.tsx")))' > ../../crates/host/tests/fixtures/counter.js
+  // test/plugin/counter.js; the browser's plugin host tests run a copy of it in the real
+  // engine (uqlock/browser, crates/host/tests/fixtures/counter.js), which is replaced
+  // with this file when it changes. Regenerate with:
+  // node -e 'import("./bin/build.mjs").then(async (b) => process.stdout.write(await b.bundleLogic("test/plugin/counter.tsx")))' > test/plugin/counter.js
   const bundle = await bundleLogic("test/plugin/counter.tsx", root);
   assert.equal(await readFile(fixture, "utf8"), bundle);
   // Nothing of the web or Node, which the host does not have.

@@ -1,34 +1,36 @@
 // The browser's widget layout types and the protocol messages of plugin logic,
-// generated from the Rust types (`plugins::layout`, `ipc`) by `cargo test`, and the lists of allowed values the build checks at run time. Each
-// list is checked against its generated type, so a value added or removed in Rust
-// makes this file fail to type-check until the list follows.
+// generated from the Rust types (`plugins::layout` in uqlock/browser, `ipc` and `theme` in
+// uqlock/commons) by `cargo test` and copied into `bindings/` with the layout the
+// generated files' own imports expect, and the lists of allowed values the build checks
+// at run time. Each list is checked against its generated type, so a value added or
+// removed in Rust makes this file fail to type-check until the list follows.
 
-import type { WidgetNode } from "../../../crates/ipc/bindings/WidgetNode.ts";
-import type { IconName } from "../../../crates/ipc/bindings/IconName.ts";
-import type { Format } from "../../../crates/ipc/bindings/Format.ts";
-import type { ImageFit } from "../../../crates/ipc/bindings/ImageFit.ts";
-import type { ChartKind } from "../../../crates/ipc/bindings/ChartKind.ts";
-import type { TestOp } from "../../../crates/ipc/bindings/TestOp.ts";
-import type { TestValue } from "../../../crates/ipc/bindings/TestValue.ts";
-import type { TextValue } from "../../../crates/ipc/bindings/TextValue.ts";
-import type { TextPart } from "../../../crates/ipc/bindings/TextPart.ts";
-import type { Binding } from "../../../crates/ipc/bindings/Binding.ts";
-import type { Bindable } from "../../../crates/ipc/bindings/Bindable.ts";
-import type { SizeClass } from "../../../crates/ipc/bindings/SizeClass.ts";
-import type { Condition as Test } from "../../../crates/ipc/bindings/Condition.ts";
-import type { LayoutNode } from "../../../crates/ipc/bindings/LayoutNode.ts";
-import type { LayoutOp } from "../../../crates/ipc/bindings/LayoutOp.ts";
-import type { LayoutTest } from "../../../crates/ipc/bindings/LayoutTest.ts";
+import type { WidgetNode } from "../bindings/ipc/bindings/WidgetNode.ts";
+import type { IconName } from "../bindings/ipc/bindings/IconName.ts";
+import type { Format } from "../bindings/ipc/bindings/Format.ts";
+import type { ImageFit } from "../bindings/ipc/bindings/ImageFit.ts";
+import type { ChartKind } from "../bindings/ipc/bindings/ChartKind.ts";
+import type { TestOp } from "../bindings/ipc/bindings/TestOp.ts";
+import type { TestValue } from "../bindings/ipc/bindings/TestValue.ts";
+import type { TextValue } from "../bindings/ipc/bindings/TextValue.ts";
+import type { TextPart } from "../bindings/ipc/bindings/TextPart.ts";
+import type { Binding } from "../bindings/ipc/bindings/Binding.ts";
+import type { Bindable } from "../bindings/ipc/bindings/Bindable.ts";
+import type { SizeClass } from "../bindings/ipc/bindings/SizeClass.ts";
+import type { Condition as Test } from "../bindings/ipc/bindings/Condition.ts";
+import type { LayoutNode } from "../bindings/ipc/bindings/LayoutNode.ts";
+import type { LayoutOp } from "../bindings/ipc/bindings/LayoutOp.ts";
+import type { LayoutTest } from "../bindings/ipc/bindings/LayoutTest.ts";
 // The protocol messages the logic runtime exchanges with the plugin host.
-import type { CallResult } from "../../../crates/ipc/bindings/CallResult.ts";
-import type { CommandContext } from "../../../crates/ipc/bindings/CommandContext.ts";
-import type { Delivery } from "../../../crates/ipc/bindings/Delivery.ts";
-import type { LogLevel } from "../../../crates/ipc/bindings/LogLevel.ts";
-import type { Method } from "../../../crates/ipc/bindings/Method.ts";
-import type { PluginRequest } from "../../../crates/ipc/bindings/PluginRequest.ts";
-import type { Response } from "../../../crates/ipc/bindings/Response.ts";
-import type { Start } from "../../../crates/ipc/bindings/Start.ts";
-import type { SuggestionRow } from "../../../crates/ipc/bindings/SuggestionRow.ts";
+import type { CallResult } from "../bindings/ipc/bindings/CallResult.ts";
+import type { CommandContext } from "../bindings/ipc/bindings/CommandContext.ts";
+import type { Delivery } from "../bindings/ipc/bindings/Delivery.ts";
+import type { LogLevel } from "../bindings/ipc/bindings/LogLevel.ts";
+import type { Method } from "../bindings/ipc/bindings/Method.ts";
+import type { PluginRequest } from "../bindings/ipc/bindings/PluginRequest.ts";
+import type { Response } from "../bindings/ipc/bindings/Response.ts";
+import type { Start } from "../bindings/ipc/bindings/Start.ts";
+import type { SuggestionRow } from "../bindings/ipc/bindings/SuggestionRow.ts";
 
 export type {
   Bindable,

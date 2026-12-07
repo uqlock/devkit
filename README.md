@@ -19,8 +19,9 @@ packages with. Marketplaces are kept with
 
 ## Status
 
-Pre-release (crate 0.0.1, SDK 0.0.1, not published to crates.io or npm). Install from a
-checkout.
+Pre-release. The SDK is published on npm as
+[`@uqlock/widgets`](https://www.npmjs.com/package/@uqlock/widgets) 0.1.0; the CLI (crate
+0.0.1) is not on crates.io: install it from a checkout.
 
 ## Install
 
@@ -38,7 +39,7 @@ npm --prefix sdk/js ci
 
 ```sh
 devkit new hello --id org.example.hello --template js-widget   # or wasm-rust
-npm --prefix hello install <path to this checkout>/sdk/js      # js-widget only
+npm --prefix hello install --save-dev @uqlock/widgets         # js-widget only
 devkit build hello              # writes hello/dist
 devkit check hello/dist
 devkit key new publisher.key    # asks for a passphrase; --passphrase-file <file>

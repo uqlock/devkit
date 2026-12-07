@@ -3,7 +3,8 @@
 // `cargo test -p plugins` checks the same widget files with the browser's validator.
 
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -153,6 +154,25 @@ for (const [file, id, line, what] of logic) {
     assert.deepEqual(outcomes[0].file.layouts, {});
   });
 }
+
+test("the command line runs when the SDK is installed as a symbolic link", async () => {
+  // `npm install <folder>` and `npm link` install the SDK as a link, and Node runs the
+  // script from its real path while argv[1] still names the link.
+  const dir = await mkdtemp(path.join(tmpdir(), "widgets-link-test-"));
+  try {
+    const installed = path.join(dir, "node_modules", "@uqlock", "widgets");
+    await mkdir(path.dirname(installed), { recursive: true });
+    await symlink(root, installed, "dir");
+    const out = path.join(dir, "out");
+    execFileSync(process.execPath, [
+      path.join(installed, "bin", "build.mjs"), "--out", out, path.join(fixtures, "weather.tsx"),
+    ], { cwd: dir, stdio: ["ignore", "pipe", "pipe"] });
+    const written = JSON.parse(await readFile(path.join(out, "now.json"), "utf8"));
+    assert.deepEqual(written, JSON.parse(await readFile(path.join(fixtures, "now.json"), "utf8")));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 test("the command line writes widget files and tells errors from logic widgets", async () => {
   const out = await mkdtemp(path.join(tmpdir(), "widgets-test-"));

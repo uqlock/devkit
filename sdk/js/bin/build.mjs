@@ -15,6 +15,7 @@
 // Plain JavaScript, so that Node runs it from an installed package without a build.
 
 import { build } from "esbuild";
+import { realpathSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -239,6 +240,22 @@ export async function main(argv, { cwd = process.cwd(), log = console.error } = 
   return 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** Whether Node was started with this module as its script. Node runs a script from its
+ * real path while argv[1] keeps the path it was given, which differs when the SDK is
+ * installed as a symbolic link (`npm install <folder>`, `npm link`), so real paths are
+ * compared. A path that does not exist names some other script. */
+function startedAsScript() {
+  if (process.argv[1] === undefined) return false;
+  let started;
+  try {
+    started = realpathSync(process.argv[1]);
+  } catch (err) {
+    if (err.code === "ENOENT") return false;
+    throw err;
+  }
+  return started === realpathSync(fileURLToPath(import.meta.url));
+}
+
+if (startedAsScript()) {
   process.exitCode = await main(process.argv.slice(2));
 }

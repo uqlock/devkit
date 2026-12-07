@@ -146,6 +146,87 @@ export async function bundleLogic(file, cwd = process.cwd()) {
 }
 
 /**
+ * Globals of browsers and Node that the browser's JavaScript plugin host does not
+ * define. The host is QuickJS-ng with only the base objects, Date, RegExp, JSON, Proxy,
+ * Map and Set, typed arrays and Promise, plus `nl`; a plugin logs, fetches and sets
+ * timers through the SDK (`log`, `net.fetch`, browser timers), and a reference to any
+ * of these throws a ReferenceError when it runs.
+ */
+export const ABSENT_GLOBALS = [
+  "AbortController",
+  "Blob",
+  "Buffer",
+  "DOMException",
+  "Event",
+  "EventTarget",
+  "FinalizationRegistry",
+  "Headers",
+  "Intl",
+  "MessageChannel",
+  "Request",
+  "Response",
+  "TextDecoder",
+  "TextEncoder",
+  "URL",
+  "URLSearchParams",
+  "WeakRef",
+  "WebSocket",
+  "XMLHttpRequest",
+  "atob",
+  "btoa",
+  "clearInterval",
+  "clearTimeout",
+  "console",
+  "crypto",
+  "document",
+  "eval",
+  "fetch",
+  "localStorage",
+  "navigator",
+  "performance",
+  "process",
+  "queueMicrotask",
+  "require",
+  "self",
+  "setImmediate",
+  "setInterval",
+  "setTimeout",
+  "structuredClone",
+  "window",
+];
+
+/**
+ * The names of `ABSENT_GLOBALS` that the logic module `file` refers to, sorted. The
+ * module is bundled again with each name defined as a marker: esbuild replaces only
+ * references to the global itself, never a local of the same name, a property or a
+ * method, so the markers left in the output are what the code would look up in the
+ * host. A reference behind `typeof` counts too: the bundle cannot tell a guarded one.
+ */
+export async function absentGlobals(file, cwd = process.cwd()) {
+  const marker = "__absent_global_";
+  const result = await build({
+    entryPoints: [path.resolve(cwd, file)],
+    absWorkingDir: root,
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "neutral",
+    target: "es2023",
+    jsx: "automatic",
+    jsxImportSource: name,
+    legalComments: "none",
+    logLevel: "silent",
+    plugins: [sdk],
+    define: Object.fromEntries(ABSENT_GLOBALS.map((global) => [global, `${marker}${global}`])),
+  });
+  const found = new Set();
+  for (const match of result.outputFiles[0].text.matchAll(new RegExp(`${marker}(\\w+)`, "g"))) {
+    found.add(match[1]);
+  }
+  return [...found].sort();
+}
+
+/**
  * Compiles `files` and writes each widget to `<out>/<id>.json`. With `--logic <module>`,
  * also bundles the plugin's logic, into `<out>/logic.js` or the file `--logic-out`
  * names (then widgets are optional), and writes the files of logic widgets; without it
@@ -224,6 +305,15 @@ export async function main(argv, { cwd = process.cwd(), log = console.error } = 
   }
   if (errors > 0 || logic > 0) {
     return errors > 0 ? 1 : 2;
+  }
+  if (bundle !== undefined) {
+    const absent = await absentGlobals(module, cwd);
+    if (absent.length > 0) {
+      log(
+        `warning: ${module}: the logic uses ${absent.join(", ")}, which the browser's plugin host does not ` +
+          "define, so that code throws a ReferenceError when it runs; use the SDK's log, net.fetch and timers",
+      );
+    }
   }
   if (out !== undefined && (files.length > 0 || logicOut === undefined)) {
     const dir = path.resolve(cwd, out);

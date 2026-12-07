@@ -53,6 +53,11 @@ devkit key rotate --old old.key --new new.key --id org.example.hello --out key-r
 line: from a file given with `--passphrase-file`, or typed at the terminal without echo.
 Keep the key file and its passphrase safe: a lost key cannot be rotated.
 
+`devkit build` warns when JavaScript logic refers to a global the browser's plugin host
+does not define (`setTimeout`, `console`, `fetch`, `URL`, `TextEncoder`, ...): such code
+throws when it runs. The SDK's `log`, `net.fetch` and timers take their place. Settings
+schemas (`contributes.settings`) are checked by the browser at install, not by `check`.
+
 The design documents the SDK's sources cite as `docs/...` (the widget vocabulary, the
 plugin host's API) are in the browser's repository.
 

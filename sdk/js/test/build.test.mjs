@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { bundleLogic, compileFile, main } from "../bin/build.mjs";
+import { absentGlobals, bundleLogic, compileFile, main } from "../bin/build.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixtures = path.join(root, "test", "fixtures");
@@ -283,6 +283,33 @@ test("the demo plugin's built files are its current sources built", async () => 
         `examples/plugins/demo-counter/build/${name} is stale: rebuild it (see src/widgets.tsx)`,
       );
     }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("logic is checked for globals the plugin host does not define", async () => {
+  // Only references to the globals themselves count: hand-listed from the fixture.
+  assert.deepEqual(await absentGlobals(path.join("test", "logic", "globals.tsx"), root), ["console", "fetch", "setTimeout"]);
+  // The SDK's own runtime uses none of them.
+  assert.deepEqual(await absentGlobals(path.join("test", "plugin", "counter.tsx"), root), []);
+  assert.deepEqual(await absentGlobals(path.join("test", "logic", "hook-logic.tsx"), root), []);
+
+  const out = await mkdtemp(path.join(tmpdir(), "widgets-test-"));
+  try {
+    const lines = [];
+    const log = (line) => lines.push(line);
+    const module = path.join("test", "logic", "globals.tsx");
+    // A warning, not an error: the logic is still written.
+    assert.equal(await main(["--logic", module, "--logic-out", path.join(out, "logic.js")], { cwd: root, log }), 0);
+    assert.deepEqual(lines, [
+      "warning: test/logic/globals.tsx: the logic uses console, fetch, setTimeout, which the browser's plugin " +
+        "host does not define, so that code throws a ReferenceError when it runs; use the SDK's log, net.fetch and timers",
+    ]);
+    assert.equal(await readFile(path.join(out, "logic.js"), "utf8"), await bundleLogic(module, root));
+    lines.length = 0;
+    assert.equal(await main(["--logic", path.join("test", "plugin", "counter.tsx"), "--logic-out", path.join(out, "counter.js")], { cwd: root, log }), 0);
+    assert.deepEqual(lines, []);
   } finally {
     await rm(out, { recursive: true, force: true });
   }

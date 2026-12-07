@@ -12,8 +12,9 @@
 //! `check` runs what this tool can run: the container's rules, the manifest's structure
 //! and limits (`package::manifest::parse`), every file the manifest names, and the
 //! imports of a WebAssembly module. The names the browser's catalogs decide
-//! (capabilities, event kinds, menu contexts, hotkeys, pieces) and the widget layouts are
-//! checked by the browser at install; `check` lists those it could not decide.
+//! (capabilities, event kinds, menu contexts, hotkeys, pieces), the widget layouts and
+//! the settings schema are checked by the browser at install; `check` lists those it
+//! could not decide.
 
 use crate::wasm;
 use crate::{Failure, collect, read_bounded};
@@ -485,6 +486,12 @@ pub(crate) fn check(dir: &Path) -> Result<(), Failure> {
     }
     if !manifest.contributes.widgets.is_empty() || !manifest.contributes.themes.is_empty() {
         println!("Widget layouts and theme files are checked by the browser at install.");
+    }
+    if let Some(settings) = &manifest.contributes.settings {
+        println!(
+            "The settings schema {} is checked by the browser at install.",
+            settings.schema
+        );
     }
     Ok(())
 }

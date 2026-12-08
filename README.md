@@ -58,6 +58,19 @@ does not define (`setTimeout`, `console`, `fetch`, `URL`, `TextEncoder`, ...): s
 throws when it runs. The SDK's `log`, `net.fetch` and timers take their place. Settings
 schemas (`contributes.settings`) are checked by the browser at install, not by `check`.
 
+### Covers and screenshots
+
+A marketplace can show a cover and up to six screenshots for a plugin. They are not
+part of the package, and `devkit` does not pack them: `build` copies only the files the
+manifest names. Keep them beside the project (for example in `listing/`, with a
+`listing.toml` naming them), and hand them to the marketplace: to its maintainer, who
+signs them with `marketmaker add --media` or `marketmaker media set`, or, for the
+official marketplace, as `[cover]` and `[[screenshots]]` in your plugin file, hosted
+next to your package. The rules (PNG, JPEG or WebP; a 16:9 cover of 960 to 3840 pixels
+wide and at most 1 MiB; screenshots from square to 21:9, at most 2 MiB, each with a
+caption) are in marketmaker's README, which checks them. Show the plugin itself: crops
+of the browser's screen with the plugin at work.
+
 The design documents the SDK's sources cite as `docs/...` (the widget vocabulary, the
 plugin host's API) are in the browser's repository.
 
